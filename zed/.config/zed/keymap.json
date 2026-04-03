@@ -3,30 +3,52 @@
   // │  Leader = Space (vim mode)                                       │
   // ╰──────────────────────────────────────────────────────────────────╯
 
-  // ── Vim 控制层快捷键 ────────────────────────────────────────────────
+  // ── Vim Control Layer Keybindings ─────────────────────────────────────
   {
     "context": "VimControl && !menu",
     "bindings": {
-      // <C-t> → 在 vim normal / visual 下也能切换终端面板
+      // <C-t> → Toggle the terminal panel in vim normal / visual mode
       "ctrl-t": "terminal_panel::Toggle",
     },
   },
 
-  // ── 无编辑器时的兜底快捷键 ──────────────────────────────────────────
+  // ── Fallback Keybindings Without an Editor ────────────────────────────
   {
     "context": "EmptyPane || SharedScreen",
     "bindings": {
-      // <C-t> → 在空 pane / 欢迎页时也能切换终端面板
+      // <C-t> → Toggle the terminal panel in an empty pane / welcome page
       "ctrl-t": "terminal_panel::Toggle",
     },
   },
 
-  // ── Terminal 面板快捷键 ─────────────────────────────────────────────
+  // ── Terminal Panel Keybindings ────────────────────────────────────────
   {
     "context": "Terminal",
     "bindings": {
-      // <C-t> → 终端聚焦时也能关闭 / 打开终端面板
+      // <C-t> → Close / open the terminal panel when the terminal is focused
       "ctrl-t": "terminal_panel::Toggle",
+    },
+  },
+
+  {
+    "context": "Editor && (vim_mode == normal || vim_mode == visual) && !VimWaiting && !menu",
+    "bindings": {
+      // Git
+      "space g h d": "editor::ToggleSelectedDiffHunks",
+      "space g s": "git_panel::ToggleFocus",
+
+      // Toggle inlay hints
+      "space t i": "editor::ToggleInlayHints",
+
+      // Toggle soft wrap
+      "space u w": "editor::ToggleSoftWrap",
+
+      // Open markdown preview
+      "space m p": "markdown::OpenPreview",
+      "space m P": "markdown::OpenPreviewToTheSide",
+
+      // Go to file
+      "g f": "editor::OpenExcerpts",
     },
   },
 
@@ -34,82 +56,88 @@
   {
     "context": "Editor && vim_mode == normal",
     "bindings": {
-      // ── 文件树 (NvimTree tt → Project Panel) ──
-      "t t": "project_panel::Toggle",
+      // ── File tree (NvimTree tt → Project Panel) ──
+      "t t": "project_panel::ToggleFocus",
 
-      // ── 符号大纲 (Aerial <leader>v → Outline Panel) ──
+      // ── Symbol outline (Aerial <leader>v → Outline Panel) ──
       "space v": "outline_panel::ToggleFocus",
 
       // ── Minimap (<leader>mm) ──
       "space m m": "editor::ToggleMinimap",
 
-      // ── 禅模式 (<leader>zm → Snacks.zen) ──
+      // ── Zen mode (<leader>zm → Snacks.zen) ──
       "space z m": "workspace::ToggleCenteredLayout",
 
       // ── Agent Panel (<leader>a) ──
       "space a": "agent::Toggle",
 
-      // ── 分屏 (sl / sh / sk / sj) ──────────────────────────────────
+      // ── Split panes (sl / sh / sk / sj) ─────────────────────────────
       // nvim: sl = vsplit right, sh = vsplit left, sk = split up, sj = split down
       "s l": "pane::SplitRight",
       "s h": "pane::SplitLeft",
       "s k": "pane::SplitUp",
       "s j": "pane::SplitDown",
 
-      // ── 窗口导航 (<leader>h/j/k/l) ────────────────────────────────
+      // ── Pane navigation (<leader>h/j/k/l) ───────────────────────────
       "space h": "workspace::ActivatePaneLeft",
       "space l": "workspace::ActivatePaneRight",
       "space j": "workspace::ActivatePaneDown",
       "space k": "workspace::ActivatePaneUp",
-      // <leader>ww → 切换到下一个 Pane
+      // <leader>ww → Switch to the next pane
       "space w w": "workspace::ActivateNextPane",
 
-      // ── 文件 / 内容搜索 (Telescope <leader>f*) ────────────────────
-      // <leader>ff → 搜索文件
+      // ── File / content search (Telescope <leader>f*) ───────────────
+      // <leader>ff → Search files
       "space f f": "file_finder::Toggle",
-      // <leader>fg → 全局 grep (live_grep)
+      // <leader>fg → Global grep (live_grep)
       "space f g": "workspace::NewSearch",
-      // <leader>fb → 切换 buffer (buffers)
+      // <leader>fb → Switch buffers
       "space f b": "tab_switcher::Toggle",
-      // <leader>fo → 最近打开的项目
+      // <leader>fo → Recently opened projects
       "space f o": "projects::OpenRecent",
-      // <leader>fv → 符号大纲搜索 (Telescope aerial)
+      // <leader>fv → Symbol outline search (Telescope aerial)
       "space f v": "outline_panel::ToggleFocus",
-      // <leader>fd → 诊断面板 (diagnostics)
+      // <leader>fd → Diagnostics panel
       "space f d": "diagnostics::Deploy",
+      // Open recent project
+      "space f p": "projects::OpenRecent",
+      // Search word under cursor
+      "space f w": "pane::DeploySearch",
 
-      // ── 当前文件内搜索 (<leader>/) ─────────────────────────────────
+      // ── Search within the current file (<leader>/) ──────────────────
       "space /": "buffer_search::Deploy",
 
-      // ── LSP 操作 ──────────────────────────────────────────────────
+      // ── LSP actions ─────────────────────────────────────────────────
       // <leader>rn → Rename
       "space r n": "editor::Rename",
       // <leader>ca → Code Action
       "space c a": "editor::ToggleCodeActions",
-      // gr → Goto References (telescope lsp_references)
-      "g r": "editor::FindAllReferences",
-      // gi → Goto Implementation
+      "g d": "editor::GoToDefinition",
+      "g D": "editor::GoToDefinitionSplit",
       "g i": "editor::GoToImplementation",
-      // B → Hover 文档 (vim.lsp.buf.hover)
+      "g I": "editor::GoToImplementationSplit",
+      "g t": "editor::GoToTypeDefinition",
+      "g T": "editor::GoToTypeDefinitionSplit",
+      "g r": "editor::FindAllReferences",
+      "] d": "editor::GoToDiagnostic",
+      "[ d": "editor::GoToPreviousDiagnostic",
       "B": "editor::Hover",
-      // <space>E → 诊断浮窗
       "space E": "editor::Hover",
+      "space s s": "outline::Toggle",
+      "space s S": "project_symbols::Toggle",
 
-      // ── 诊断 / Quickfix ───────────────────────────────────────────
-      // <leader>q → Quickfix / 诊断列表
       "space q": "diagnostics::Deploy",
 
-      // ── Buffer / Tab 管理 ─────────────────────────────────────────
-      // bh → 上一个 buffer,  bl → 下一个 buffer
+      // ── Buffer / tab management ─────────────────────────────────────
+      // bh → Previous buffer, bl → Next buffer
       "b h": "pane::ActivatePreviousItem",
       "b l": "pane::ActivateNextItem",
-      // <leader>bd → 关闭当前 buffer (Snacks.bufdelete)
+      // <leader>bd → Close the current buffer (Snacks.bufdelete)
       "space b d": "pane::CloseActiveItem",
+      "space b o": "pane::CloseOtherItems",
 
-      // ── 自定义快捷键 ──────────────────────────────────────────────
-      // ; is : for alias
-      ";": ["workspace::SendKeystrokes", ":"],
-      // Shift+H/J/K/L → 快速移动 5列/5行
+      // ── Custom shortcuts ────────────────────────────────────────────
+      // Shift+H/J/K/L → Move quickly by 5 columns / 5 lines
       "shift-h": ["workspace::SendKeystrokes", "^"],
       "shift-j": ["editor::MoveDownByLines", { "lines": 5 }],
       "shift-k": ["editor::MoveUpByLines", { "lines": 5 }],
@@ -120,26 +148,45 @@
   {
     "context": "Editor && vim_mode == visual",
     "bindings": {
-      // <A-down> / <A-up> → 上下移动选中行
+      // <A-down> / <A-up> → Move the selected lines up / down
       "alt-down": "editor::MoveLineDown",
       "alt-up": "editor::MoveLineUp",
     },
   },
 
-  // ── Project Panel 按键绑定 ───────────────────────────────────────────
   {
-    "context": "ProjectPanel",
+    "context": "vim_mode == normal || vim_mode == visual",
     "bindings": {
-      // tt → 在 Project Panel 中切换关闭
-      "t t": "project_panel::Toggle",
+      "s": "vim::PushSneak",
+      "shift-s": "vim::PushSneakBackward",
     },
   },
 
-  // ── Outline Panel 按键绑定 ───────────────────────────────────────────
+  // ── Project Panel Keybindings ────────────────────────────────────────
+  {
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "%": "project_panel::NewFile",
+      "d": "project_panel::NewDirectory",
+      "enter": "project_panel::OpenPermanent",
+      "o": "project_panel::OpenPermanent",
+      "shift-d": "project_panel::Delete",
+      "shift-r": "project_panel::Rename",
+      "x": "project_panel::RevealInFileManager",
+      "s": "workspace::OpenWithSystem",
+      "}": "project_panel::SelectNextDirectory",
+      "{": "project_panel::SelectPrevDirectory",
+      "shift-g": "menu::SelectLast",
+      "g g": "menu::SelectFirst",
+      "-": "project_panel::SelectParent",
+    },
+  },
+
+  // ── Outline Panel Keybindings ────────────────────────────────────────
   {
     "context": "OutlinePanel",
     "bindings": {
-      // <leader>v → 在 Outline Panel 中关闭面板并返回编辑器
+      // <leader>v → Close the Outline Panel and return to the editor
       "space v": "outline_panel::Toggle",
     },
   },
