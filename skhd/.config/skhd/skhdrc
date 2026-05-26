@@ -72,10 +72,9 @@ ctrl + alt - r : yabai --restart-service
 alt - q : yabai -m window --close
 
 # scratchpad
-alt - w : yabai -m window --toggle wechat || open  -a WeChat
-alt - s : yabai -m window --toggle whatsapp || open  -a WhatsApp
-alt - m : yabai -m window --toggle chatgpt || open  -a ChatGPT
-alt - m : yabai -m window --toggle deepl || open  -a DeepL
+alt - w : $HOME/.config/yabai/scripts/scratchpad-toggle.sh wechat WeChat
+alt - s : $HOME/.config/yabai/scripts/scratchpad-toggle.sh whatsapp WhatsApp
+alt - m : $HOME/.config/yabai/scripts/scratchpad-toggle.sh chatgpt ChatGPT
 cmd + alt - w : yabai -m window --scratchpad recover
 
 ###### monitor
