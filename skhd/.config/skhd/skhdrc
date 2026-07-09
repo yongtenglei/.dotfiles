@@ -74,8 +74,10 @@ alt - q : yabai -m window --close
 # scratchpad
 alt - w : $HOME/.config/yabai/scripts/scratchpad-toggle.sh wechat WeChat
 alt - s : $HOME/.config/yabai/scripts/scratchpad-toggle.sh whatsapp WhatsApp
-alt - m : $HOME/.config/yabai/scripts/scratchpad-toggle.sh chatgpt ChatGPT
 cmd + alt - w : yabai -m window --scratchpad recover
+
+# app launcher
+alt - m : open -a "ChatGPT"
 
 ###### monitor
 #change focus between external displays (left and right)
