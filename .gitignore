@@ -74,3 +74,11 @@ Temporary Items
 
 # Customized
 tmux/.config/tmux/plugins
+
+# per-machine kitty overrides (font_size etc), not shared across machines
+kitty/.config/kitty/local.conf
+
+# local backups and private prompt library
+skhd/.config/skhd/*.bak-*
+zed/.config/zed/settings_backup.json
+zed/.config/zed/prompts/

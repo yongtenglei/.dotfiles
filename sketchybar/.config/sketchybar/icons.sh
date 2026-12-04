@@ -3,6 +3,14 @@
 # General Icons
 LOADING=􀖇
 APPLE=􀣺
+LINUX=   # nerd font tux, classic outline (U+F17C)
+ARCH=   # arch linux
+DEBIAN=   # debian
+UBUNTU=   # ubuntu
+NIXOS=   # nixos
+FEDORA=   # fedora
+GENTOO=   # gentoo
+RASPI=   # raspberry pi
 PREFERENCES=􀺽
 ACTIVITY=􀒓
 LOCK=􀒳

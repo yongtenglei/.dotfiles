@@ -1,14 +1,17 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <mach/mach.h>
+#include <mach/mach_host.h>
+#include <mach/vm_statistics.h>
+#include <sys/sysctl.h>
 #include <stdbool.h>
 #include <time.h>
 
-#define MAX_TOPPROC_LEN 28
+#define MAX_TOPPROC_LEN 20
 
-static const char TOPPROC[] = { "/bin/ps -Aceo pid,pcpu,comm -r" }; 
-static const char FILTER_PATTERN[] = { "com.apple." };
+static const char TOPPROC[] = { "/bin/ps -Aceo pid,pcpu,comm -r" };
 
 struct cpu {
   host_t host;
@@ -17,7 +20,7 @@ struct cpu {
   host_cpu_load_info_data_t prev_load;
   bool has_prev_load;
 
-  char command[256];
+  char command[512];
 };
 
 static inline void cpu_init(struct cpu* cpu) {
@@ -25,6 +28,31 @@ static inline void cpu_init(struct cpu* cpu) {
   cpu->count = HOST_CPU_LOAD_INFO_COUNT;
   cpu->has_prev_load = false;
   snprintf(cpu->command, 100, "");
+}
+
+static inline double mem_used_perc(void) {
+  uint64_t memsize = 0;
+  size_t len = sizeof(memsize);
+  if (sysctlbyname("hw.memsize", &memsize, &len, NULL, 0) != 0 || memsize == 0) return -1;
+
+  vm_size_t page_size = 0;
+  if (host_page_size(mach_host_self(), &page_size) != KERN_SUCCESS || page_size == 0) return -1;
+
+  vm_statistics64_data_t vm;
+  mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
+  if (host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&vm, &count) != KERN_SUCCESS) return -1;
+
+  // Same figure Activity Monitor / top report as "used": everything not free
+  uint64_t free_bytes = ((uint64_t)vm.free_count + (uint64_t)vm.speculative_count) * page_size;
+  if (free_bytes > memsize) free_bytes = memsize;
+  return 100.0 * (double)(memsize - free_bytes) / (double)memsize;
+}
+
+static inline double swap_used_gb(void) {
+  struct xsw_usage xsw;
+  size_t len = sizeof(xsw);
+  if (sysctlbyname("vm.swapusage", &xsw, &len, NULL, 0) != 0) return -1;
+  return (double)xsw.xsu_used / (1024.0 * 1024.0 * 1024.0);
 }
 
 static inline void cpu_update(struct cpu* cpu) {
@@ -70,25 +98,25 @@ static inline void cpu_update(struct cpu* cpu) {
     fgets(line, sizeof(line), file);
     fgets(line, sizeof(line), file);
 
-    char* start = strstr(line, FILTER_PATTERN);
-    char topproc[MAX_TOPPROC_LEN + 4];
-    uint32_t caret = 0;
-    for (int i = 0; i < sizeof(line); i++) {
-      if (start && i == start - line) {
-        i+=9;
-        continue;
-      }
+    // "<pid> <pcpu> <comm>": ps pcpu is a lifetime average, not an instant
+    // reading, so showing it next to the live total CPU% contradicts itself.
+    char comm[64] = "";
+    if (sscanf(line, "%*d %*f %63[^\n]", comm) != 1) comm[0] = '\0';
 
-      if (caret >= MAX_TOPPROC_LEN && caret <= MAX_TOPPROC_LEN + 2) {
-        topproc[caret++] = '.';
-        continue;
-      }
-      if (caret > MAX_TOPPROC_LEN + 2) break;
-      topproc[caret++] = line[i];
-      if (line[i] == '\0') break;
+    // "Google Chrome Helper (Renderer)" -> "Google Chrome": the helper suffix
+    // only eats label width without telling you which app is busy
+    char* cut;
+    if ((cut = strstr(comm, " ("))) *cut = '\0';
+    if ((cut = strstr(comm, " Helper"))) *cut = '\0';
+
+    // Some processes report a bundle id as comm (com.apple.Virtualization.VirtualMachine)
+    if (strncmp(comm, "com.", 4) == 0) {
+      char* last = strrchr(comm, '.');
+      if (last && last[1]) memmove(comm, last + 1, strlen(last + 1) + 1);
     }
 
-    topproc[MAX_TOPPROC_LEN + 3] = '\0';
+    char topproc[MAX_TOPPROC_LEN + 1];
+    snprintf(topproc, sizeof(topproc), "%s", comm);
 
     pclose(file);
 
@@ -103,18 +131,46 @@ static inline void cpu_update(struct cpu* cpu) {
       snprintf(color, 16, "%s", getenv("LABEL_COLOR"));
     }
 
-    snprintf(cpu->command, 256, "--push cpu.sys %.2f "
-                                "--push cpu.user %.2f "
-                                "--set cpu.top label='%s' "
-                                "--set cpu.percent label=%.0f%% label.color=%s ",
-                                sys_perc,
-                                user_perc,
-                                topproc,
-                                total_perc*100.,
-                                color          );
+    double mem_perc = mem_used_perc();
+    double swap_gb = swap_used_gb();
+
+    char swap_label[16] = "";
+    if (swap_gb >= 10) snprintf(swap_label, sizeof(swap_label), "%.0fG", swap_gb);
+    else snprintf(swap_label, sizeof(swap_label), "%.1fG", swap_gb);
+
+    const char* mem_color = getenv("LABEL_COLOR");
+    if (mem_perc >= 98) mem_color = getenv("RED");
+    else if (mem_perc >= 92) mem_color = getenv("ORANGE");
+    else if (mem_perc >= 82) mem_color = getenv("YELLOW");
+
+    const char* swap_color = getenv("LABEL_COLOR");
+    if (swap_gb >= 8) swap_color = getenv("RED");
+    else if (swap_gb >= 2) swap_color = getenv("ORANGE");
+    else if (swap_gb >= 0.25) swap_color = getenv("YELLOW");
+
+    int n = snprintf(cpu->command, sizeof(cpu->command),
+                     "--push cpu.graph %.3f "
+                     "--set cpu.percent label=%.0f%% label.color=%s "
+                     "--set cpu.top label='%s' "
+                     "--set mem label=%.0f%% label.color=%s ",
+                     total_perc,
+                     total_perc * 100.0, color,
+                     topproc,
+                     mem_perc, mem_color);
+
+    if (n < 0) return;
+    if (n >= (int)sizeof(cpu->command)) n = (int)sizeof(cpu->command) - 1;
+
+    // Swap only earns bar space once it is actually being used
+    if (swap_gb >= 0.25) {
+      snprintf(cpu->command + n, sizeof(cpu->command) - n,
+               "--set swap label=%s label.color=%s drawing=on", swap_label, swap_color);
+    } else {
+      snprintf(cpu->command + n, sizeof(cpu->command) - n, "--set swap drawing=off");
+    }
   }
   else {
-    snprintf(cpu->command, 256, "");
+    snprintf(cpu->command, 100, "");
   }
 
   cpu->prev_load = cpu->load;

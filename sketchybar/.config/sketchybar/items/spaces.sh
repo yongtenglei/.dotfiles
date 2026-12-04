@@ -14,16 +14,18 @@ do
   space=(
     associated_space=$sid
     icon="${SPACE_ICONS[i]}"
-    icon.padding_left=10
-    icon.padding_right=10
+    icon.font="$FONT:Bold:13.0"
+    icon.padding_left=8
+    icon.padding_right=8
+    icon.color=$WHITE_DIM
+    icon.highlight_color=$BAR_COLOR
     padding_left=2
     padding_right=2
-    label.padding_right=20
-    icon.highlight_color=$RED
-    label.color=$GREY
-    label.highlight_color=$WHITE
-    label.font="sketchybar-app-font:Regular:16.0"
-    label.y_offset=-1
+    label.padding_right=16
+    label.color=$WHITE
+    label.highlight_color=$BAR_COLOR
+    label.font="sketchybar-app-font:Regular:15.0"
+    label.y_offset=-2
     background.color=$BACKGROUND_1
     background.border_color=$BACKGROUND_2
     background.drawing=off
@@ -43,13 +45,13 @@ spaces_bracket=(
 
 separator=(
   icon=􀆊
-  icon.font="$FONT:Heavy:16.0"
+  icon.font="$SYMBOL_FONT:Heavy:14.0"
   padding_left=10
   padding_right=8
   label.drawing=off
   associated_display=active
   click_script='yabai -m space --create && sketchybar --trigger space_change'
-  icon.color=$WHITE
+  icon.color=$GREY
 )
 
 sketchybar --add bracket spaces_bracket '/space\..*/'  \

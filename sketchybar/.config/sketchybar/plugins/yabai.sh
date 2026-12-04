@@ -13,9 +13,6 @@ window_state() {
   if [ "$(echo "$WINDOW" | jq '.["is-floating"]')" = "true" ]; then
     ICON+=$YABAI_FLOAT
     COLOR=$MAGENTA
-  elif [ "$(echo "$WINDOW" | jq '.["has-fullscreen-zoom"]')" = "true" ]; then
-    ICON+=$YABAI_FULLSCREEN_ZOOM
-    COLOR=$GREEN
   elif [ "$(echo "$WINDOW" | jq '.["has-parent-zoom"]')" = "true" ]; then
     ICON+=$YABAI_PARENT_ZOOM
     COLOR=$BLUE
@@ -39,26 +36,25 @@ window_state() {
 }
 
 windows_on_spaces () {
-  CURRENT_SPACES="$(yabai -m query --displays | jq -r '.[].spaces | @sh')"
-
   args=(--set spaces_bracket drawing=off
         --set '/space\..*/' background.drawing=on
         --animate sin 10)
 
-  while read -r line
+  # Derive the space list from the bar's own items: yabai's display query
+  # returns broken JSON on some versions and silently froze the icon strips.
+  for space in $(sketchybar --query bar | jq -r '.items[] | select(startswith("space.")) | sub("space."; "")')
   do
-    for space in $line
-    do
-      icon_strip=" "
-      apps=$(yabai -m query --windows --space $space | jq -r ".[].app")
-      if [ "$apps" != "" ]; then
-        while IFS= read -r app; do
-          icon_strip+=" $($CONFIG_DIR/plugins/icon_map.sh "$app")"
-        done <<< "$apps"
-      fi
-      args+=(--set space.$space label="$icon_strip" label.drawing=on)
-    done
-  done <<< "$CURRENT_SPACES"
+    icon_strip=""
+    apps=$(yabai -m query --windows --space $space 2>/dev/null \
+           | jq -r --argjson s "$space" '.[] | select(.space == $s) | .app' \
+           | awk '!seen[$0]++')
+    while IFS= read -r app; do
+      [ -z "$app" ] && continue
+      icon=$($CONFIG_DIR/plugins/icon_map.sh "$app")
+      [ -n "$icon" ] && icon_strip+="${icon_strip:+ }$icon"
+    done <<< "$apps"
+    args+=(--set space.$space label="$icon_strip" label.drawing=on)
+  done
 
   sketchybar -m "${args[@]}"
 }
@@ -71,7 +67,7 @@ mouse_clicked() {
 case "$SENDER" in
   "mouse.clicked") mouse_clicked
   ;;
-  "forced") exit 0
+  "forced") windows_on_spaces
   ;;
   "window_focus") window_state 
   ;;

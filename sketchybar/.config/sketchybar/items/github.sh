@@ -7,7 +7,6 @@ github_bell=(
   icon=$BELL
   icon.font="$FONT:Bold:15.0"
   icon.color=$BLUE
-  label=$LOADING
   label.highlight_color=$BLUE
   popup.align=right
   script="$PLUGIN_DIR/github.sh"
@@ -28,6 +27,7 @@ sketchybar --add item github.bell right                 \
            --subscribe github.bell  mouse.entered       \
                                     mouse.exited        \
                                     mouse.exited.global \
+                                    mouse.scrolled      \
                                                         \
            --add item github.template popup.github.bell \
            --set github.template "${github_template[@]}"

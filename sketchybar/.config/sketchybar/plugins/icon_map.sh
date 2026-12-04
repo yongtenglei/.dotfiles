@@ -60,7 +60,7 @@ case $@ in
   icon_result=":devonthink3:"
   ;;
 "GitHub Desktop")
-  icon_result=":git_hub:"
+  icon_result=":github:"
   ;;
 "App Store")
   icon_result=":app_store:"
@@ -324,7 +324,7 @@ case $@ in
   icon_result=":reminders:"
   ;;
 "Preview" | "Skim" | "zathura")
-  icon_result=":pdf:"
+  icon_result=":pdf_old:"
   ;;
 "1Password 7")
   icon_result=":one_password:"
@@ -383,8 +383,27 @@ case $@ in
 "QQ")
   icon_result=":messages:"
   ;;
+"ChatGPT" | "Codex")
+  icon_result=":codex:"
+  ;;
+"Feishu" | "Lark" | "飞书")
+  icon_result=":feishu:"
+  ;;
+"T3 Code" | "T3 Code (Beta)")
+  icon_result=":t3_code:"
+  ;;
+"Zed")
+  icon_result=":zed:"
+  ;;
+"ZCode")
+  icon_result=":zellij:"
+  ;;
+"Orca")
+  icon_result=":terminal:"
+  ;;
 *)
-  icon_result=":default:"
+  # Unknown apps render as an empty box in sketchybar-app-font, skip them instead
+  icon_result=""
   ;;
 esac
 echo $icon_result

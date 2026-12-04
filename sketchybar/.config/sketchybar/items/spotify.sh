@@ -10,7 +10,7 @@ spotify_anchor=(
   popup.align=center
   popup.height=150
   icon=􁁒
-  icon.font="$FONT:Regular:25.0"
+  icon.font="$SYMBOL_FONT:Regular:25.0"
   label.drawing=off
   drawing=off
   y_offset=2
@@ -33,7 +33,7 @@ spotify_title=(
   padding_left=0
   padding_right=0
   width=0
-  label.font="$FONT:Heavy:15.0"
+  label.font="$FONT:ExtraBold:15.0"
   y_offset=55
 )
 

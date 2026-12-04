@@ -2,13 +2,16 @@
 
 update() {
   source "$CONFIG_DIR/colors.sh"
-  COLOR=$BACKGROUND_2
+  COLOR=$BACKGROUND_1
+  BORDER=$BACKGROUND_2
   if [ "$SELECTED" = "true" ]; then
-    COLOR=$GREY
+    COLOR=$BLUE
+    BORDER=$BLUE
   fi
   sketchybar --set $NAME icon.highlight=$SELECTED \
                          label.highlight=$SELECTED \
-                         background.border_color=$COLOR
+                         background.color=$COLOR \
+                         background.border_color=$BORDER
 }
 
 mouse_clicked() {
