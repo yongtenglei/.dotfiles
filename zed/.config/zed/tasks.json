@@ -1,0 +1,9 @@
+[
+  {
+    "label": "Toggle Agent-Free Mode",
+    "command": "~/.dotfiles/zed/bin/toggle-agent.py",
+    "args": [],
+    "reveal": "never",
+    "hide": "always"
+  }
+]

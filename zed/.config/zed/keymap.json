@@ -9,6 +9,9 @@
     "bindings": {
       // <C-t> → Toggle the terminal panel in vim normal / visual mode
       "ctrl-t": "terminal_panel::Toggle",
+      // Unbind vim's till-motion: with "t" bound, Zed waits 1s after the
+      // first "t" before "t t" (project panel) can fire.
+      "t": null,
     },
   },
 
@@ -31,7 +34,7 @@
   },
 
   {
-    "context": "Editor && (vim_mode == normal || vim_mode == visual) && !VimWaiting && !menu",
+    "context": "Editor && (vim_mode == normal || vim_mode == visual) && !menu",
     "bindings": {
       // Git
       "space g h d": "editor::ToggleSelectedDiffHunks",
@@ -57,7 +60,7 @@
     "context": "Editor && vim_mode == normal",
     "bindings": {
       // ── File tree (NvimTree tt → Project Panel) ──
-      "t t": "project_panel::ToggleFocus",
+      "t t": "project_panel::Toggle",
 
       // ── Symbol outline (Aerial <leader>v → Outline Panel) ──
       "space v": "outline_panel::ToggleFocus",
@@ -69,7 +72,7 @@
       "space z m": "workspace::ToggleCenteredLayout",
 
       // ── Agent Panel (<leader>a) ──
-      "space a": "agent::Toggle",
+      "space a": "agent::ToggleFocus",
 
       // ── Split panes (sl / sh / sk / sj) ─────────────────────────────
       // nvim: sl = vsplit right, sh = vsplit left, sk = split up, sj = split down
@@ -89,7 +92,7 @@
       // ── File / content search (Telescope <leader>f*) ───────────────
       // <leader>ff → Search files
       "space f f": "file_finder::Toggle",
-      // <leader>fg → Global grep (live_grep)
+      // <leader>fg → Project search pane (quickfix-style results)
       "space f g": "workspace::NewSearch",
       // <leader>fb → Switch buffers
       "space f b": "tab_switcher::Toggle",
@@ -99,8 +102,10 @@
       "space f v": "outline_panel::ToggleFocus",
       // <leader>fd → Diagnostics panel
       "space f d": "diagnostics::Deploy",
-      // Open recent project
-      "space f p": "projects::OpenRecent",
+      // <leader>fT → Theme picker (Telescope colorscheme)
+      "space f T": "theme_selector::Toggle",
+      // <leader>fB → Git branch picker (Telescope git_branches)
+      "space f B": "git::CheckoutBranch",
       // Search word under cursor
       "space f w": "pane::DeploySearch",
 
@@ -162,10 +167,24 @@
     },
   },
 
+  // ── Agent-Free Mode Toggle (global) ────────────────────────────────────
+  {
+    "context": "Workspace",
+    "bindings": {
+      // <C-M-A> → Toggle Zed's agent master switch (settings: agent.enabled)
+      // Runs the global "Toggle Agent-Free Mode" task; works in every context,
+      // including vim insert mode and inside the terminal panel.
+      "ctrl-alt-a": ["task::Spawn", { "task_name": "Toggle Agent-Free Mode" }],
+    },
+  },
   // ── Project Panel Keybindings ────────────────────────────────────────
   {
     "context": "ProjectPanel && not_editing",
     "bindings": {
+      // t t → close the panel and return focus to the editor (nvim-style toggle)
+      "t t": "project_panel::Toggle",
+      // Unbind the default "t" (open permanent) so "t t" fires without the 1s prefix wait
+      "t": null,
       "%": "project_panel::NewFile",
       "d": "project_panel::NewDirectory",
       "enter": "project_panel::OpenPermanent",

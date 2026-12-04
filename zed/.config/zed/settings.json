@@ -1,17 +1,58 @@
 {
+  "ssh_connections": [
+    {
+      "host": "macbook",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/Users/rey"
+          ]
+        }
+      ]
+    },
+    {
+      "host": "mac-rey",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/Users/rey/workspace/codes/learn-claude-code/learn/codecrafters-claude-code-go/./"
+          ]
+        }
+      ]
+    },
+    {
+      "host": "imac-rey",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/Users/yongtenglei"
+          ]
+        }
+      ]
+    }
+  ],
+  "cli_default_open_behavior": "new_window",
+  "session": {
+    "trust_all_worktrees": true,
+  },
   "agent_servers": {
     "codex-acp": {
       "favorite_config_option_values": {
-        "model": [
-          "gpt-5.4"
-        ]
+        "model": ["gpt-5.4"],
       },
       "type": "registry",
     },
   },
   "agent": {
+    "enabled": false,
     "tool_permissions": {
       "tools": {
+        "search_web": {
+          "default": "allow"
+        },
         "edit_file": {
           "default": "allow",
           "always_allow": [
@@ -27,24 +68,26 @@
             },
           ],
         },
-        "web_search": {
-          "default": "allow",
-        },
         "terminal": {
           "default": "allow",
         },
       },
     },
     "default_model": {
+      "speed": "fast",
       "effort": "high",
-      "provider": "zed.dev",
-      "model": "claude-sonnet-4-6",
+      "provider": "openai-subscribed",
+      "model": "gpt-6-luna",
       "enable_thinking": true,
     },
     "favorite_models": [],
     "model_parameters": [],
   },
-  "icon_theme": "Catppuccin Latte",
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Catppuccin Latte",
+    "dark": "Catppuccin Mocha",
+  },
   "vim_mode": true,
   "telemetry": {
     "diagnostics": false,
@@ -53,9 +96,9 @@
   "ui_font_size": 14,
   "buffer_font_size": 14,
   "theme": {
-    "mode": "light",
+    "mode": "dark",
     "light": "One Light",
-    "dark": "Catppuccin Frappé",
+    "dark": "One Dark",
   },
   "active_pane_modifiers": {
     "border_size": 5.0,
@@ -72,14 +115,14 @@
     },
   },
   "restore_on_startup": "last_session",
-  "buffer_font_family": "Maple Mono NF",
+  "buffer_font_family": "Maple Mono NF CN",
   "buffer_font_features": {
     "liga": true,
     "calt": true,
     "cv01": 7,
   },
   // "buffer_font_fallbacks": ["Nerd Font"],
-  "ui_font_family": "Maple Mono NF",
+  "ui_font_family": "Maple Mono NF CN",
   "ui_font_features": {
     "liga": true,
     "calt": true,
@@ -118,9 +161,6 @@
       "min_column": 0,
       "max_severity": null,
     },
-    "update_with_cursor": false,
-    "primary_only": false,
-    "use_rendered": false,
   },
   "git": {
     "git_gutter": "tracked_files",
@@ -182,7 +222,7 @@
       },
     },
     "env": {},
-    "font_family": "Maple Mono NF",
+    "font_family": "Maple Mono NF CN",
     "font_features": {
       "liga": true,
       "calt": true,
@@ -202,12 +242,12 @@
     },
   },
   "project_panel": {
+    "folder_indicator": "icon",
     "button": true,
     "default_width": 240,
     "dock": "left",
     "entry_spacing": "comfortable",
     "file_icons": true,
-    "folder_icons": true,
     "git_status": true,
     "indent_size": 20,
     "auto_reveal_entries": true,
@@ -226,7 +266,7 @@
       "language_servers": ["basedpyright", "!pyright", "ruff"],
     },
     "Go": {
-      "language_servers": ["gopls", "golangci-lint"],
+      "language_servers": ["gopls"],
       "format_on_save": "on",
       "formatter": [
         {
@@ -266,18 +306,6 @@
           "parameterNames": true,
           "rangeVariableTypes": true,
         },
-      },
-    },
-    "golangci-lint": {
-      "initialization_options": {
-        "command": [
-          "golangci-lint",
-          "run",
-          "--output.json.path",
-          "stdout",
-          "--show-stats=false",
-          "--output.text.path=",
-        ],
       },
     },
     "basedpyright": {
