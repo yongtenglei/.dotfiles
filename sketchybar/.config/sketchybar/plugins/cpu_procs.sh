@@ -1,5 +1,6 @@
 #!/bin/bash
-# Fill the cpu popup with the busiest processes, click a row to SIGTERM it.
+# Fill the cpu popup with the busiest processes. Read-only on purpose:
+# killing from a popup is one stray click away from losing work.
 #
 # ps only reports a lifetime average CPU, which contradicts the live number on
 # the bar, so take two snapshots and diff the process times ourselves.
@@ -54,9 +55,8 @@ while IFS=$'\t' read -r pid cpu memstr comm; do
   elif [ "$cpu" -ge 20 ]; then color=$ORANGE
   fi
   sketchybar --set "cpu.proc.$i" drawing=on \
-             label="$(printf '%-20s %3s%% %5s  ×' "$comm" "$cpu" "$memstr")" \
-             label.color="$color" \
-             click_script="kill -TERM $pid 2>/dev/null; sleep 0.3; $CONFIG_DIR/plugins/cpu_procs.sh"
+             label="$(printf '%-20s %3s%% %5s' "$comm" "$cpu" "$memstr")" \
+             label.color="$color"
   i=$((i + 1))
 done <<<"$rows"
 

@@ -50,7 +50,7 @@ cpu_proc_row=(
   label.font="$FONT:Regular:11"
   label.color=$LABEL_COLOR
   label.align=left
-  label.width=250
+  label.width=215
   label.padding_left=8
   label.padding_right=8
   label.padding_top=3
@@ -108,7 +108,7 @@ sketchybar --add item swap right                 \
            --add item cpu.top right              \
            --set cpu.top "${cpu_top[@]}"
 
-# Popup rows: busiest processes, click one to SIGTERM it.
+# Popup rows: busiest processes, display only.
 for i in 0 1 2 3 4; do
   sketchybar --add item "cpu.proc.$i" popup.cpu.top \
              --set "cpu.proc.$i" "${cpu_proc_row[@]}" \
