@@ -41,6 +41,25 @@ cpu_top=(
   padding_left=0
   padding_right=8
   y_offset=-6
+  popup.align=right
+  click_script="sketchybar --set cpu.top popup.drawing=toggle; $PLUGIN_DIR/cpu_procs.sh"
+)
+
+cpu_proc_row=(
+  icon.drawing=off
+  label.font="$FONT:Regular:11"
+  label.color=$LABEL_COLOR
+  label.align=left
+  label.width=250
+  label.padding_left=8
+  label.padding_right=8
+  label.padding_top=3
+  label.padding_bottom=3
+  background.height=20
+  background.corner_radius=6
+  background.color=$TRANSPARENT
+  padding_left=0
+  padding_right=0
 )
 
 cpu_percent=(
@@ -88,3 +107,14 @@ sketchybar --add item swap right                 \
                                                  \
            --add item cpu.top right              \
            --set cpu.top "${cpu_top[@]}"
+
+# Popup rows: busiest processes, click one to SIGTERM it.
+for i in 0 1 2 3 4; do
+  sketchybar --add item "cpu.proc.$i" popup.cpu.top \
+             --set "cpu.proc.$i" "${cpu_proc_row[@]}" \
+               drawing=off
+done
+
+sketchybar --set cpu.proc.0 script="$PLUGIN_DIR/cpu_procs.sh" \
+                          update_freq=3 \
+                          updates=when_shown
