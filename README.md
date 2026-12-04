@@ -53,3 +53,14 @@ update-desktop-database ~/.local/share/applications/
 ```
 
 Now, your wofi/rofi will recognize your desktop files successfully.
+
+## skhd (macOS hotkeys)
+
+```bash
+stow skhd
+```
+
+Window-management hotkeys for macOS (yabai + sketchybar). Full keymap in
+[`skhd/.config/skhd/README.md`](skhd/.config/skhd/README.md).
+
+Lock the screen with `option + shift + s`.

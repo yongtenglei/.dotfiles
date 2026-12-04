@@ -72,8 +72,9 @@ ctrl + alt - r : yabai --restart-service
 alt - q : yabai -m window --close
 
 # scratchpad
-alt - w : $HOME/.config/yabai/scripts/scratchpad-toggle.sh wechat WeChat
-alt - s : $HOME/.config/yabai/scripts/scratchpad-toggle.sh whatsapp WhatsApp
+alt - w : $HOME/.config/yabai/scripts/scratchpad-toggle.sh wechat com.tencent.xinWeChat WeChat
+alt - s : $HOME/.config/yabai/scripts/scratchpad-toggle.sh whatsapp net.whatsapp.WhatsApp WhatsApp
+shift + alt - w : $HOME/.config/yabai/scripts/scratchpad-toggle.sh feishu com.electron.lark Feishu
 cmd + alt - w : yabai -m window --scratchpad recover
 
 # app launcher
@@ -91,3 +92,6 @@ shift + alt - z : yabai -m window --display east; yabai -m display --focus east;
 alt - return : open -na "kitty"
 alt - b : open -na "Google Chrome"
 alt - n : zsh -c "source ~/.zshrc && open -na \"neovide\""
+
+# lock screen
+shift + alt - s : $HOME/.config/skhd/lock-screen.sh
